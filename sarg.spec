@@ -7,7 +7,7 @@
 Summary: Squid usage report generator per user/ip/name
 Name: sarg
 Version: 2.4.0
-Release: 1%{?dist}
+Release: 2%{?dist}
 License: GPL
 Group: Applications/Internet
 URL: http://sarg.sourceforge.net/sarg.php
@@ -186,13 +186,16 @@ EOF
 %{__install} -d -m0755 %{buildroot}%{_localstatedir}/www/sarg/{ONE-SHOT,daily,weekly,monthly}/
 %{__cp} -av fonts/ images/ po/ %{buildroot}%{_sysconfdir}/sarg/
 
+bash -c 'for f in %{buildroot}/etc/sarg/po/*.po; do lang=$(basename "$f" .po); mkdir -p "%{buildroot}/usr/share/locale/$lang/LC_MESSAGES"; msgfmt -o "%{buildroot}/usr/share/locale/$lang/LC_MESSAGES/sarg.mo" "$f"; done'
+%find_lang sarg
+
 ### Clean up buildroot
 %{__rm} -rf %{buildroot}%{_sysconfdir}/sarg/po/.new
 
 %clean
 %{__rm} -rf %{buildroot}
 
-%files
+%files -f sarg.lang
 %defattr(-, root, root, 0755)
 %doc ChangeLog CONTRIBUTORS COPYING DONATIONS README
 %doc %{_mandir}/man1/sarg.1*
@@ -210,6 +213,9 @@ EOF
 %{_sysconfdir}/sarg/po/
 
 %changelog
+* Tue May 26 2026 Jean-Philippe Pialasse <jpp@koozali.org> 2.4.0-2.sme
+- add mo translation to /usr/share/locale/ [SME: 8734]
+
 * Thu Oct 09 2025 BogusDateBot
 - Eliminated rpmbuild "bogus date" warnings due to inconsistent weekday,
   by assuming the date is correct and changing the weekday.
